@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UZEX Intelligence — Birja Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-mark">⬡</span>
+        <span class="logo-text">UZEX <span class="logo-highlight">Intelligence</span></span>
+      </div>
+      <div class="header-meta">
+        <span class="badge badge-live">● Live</span>
+        <span class="badge badge-data">500 000 bitim</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Hero -->
+    <section class="hero">
+      <h1 class="hero-title">Birja ma'lumotlaridan<br><span class="accent">aniq javob oling</span></h1>
+      <p class="hero-sub">Узбек · Русский · English — savol bering, ma'lumotga asoslangan javob oling</p>
+    </section>
+
+    <!-- Input -->
+    <div class="ask-box">
+      <div class="input-wrap">
+        <span class="input-icon">❯</span>
+        <textarea
+          id="questionInput"
+          class="question-input"
+          placeholder="Savol bering... / Задайте вопрос..."
+          rows="2"
+          autofocus
+        ></textarea>
+        <button id="sendBtn" class="send-btn" title="Yuborish / Отправить">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Example questions -->
+      <div class="examples">
+        <span class="examples-label">Namuna /  Примеры:</span>
+        <button class="example-pill" data-q="2025-yilda nechta bitim tuzilgan?">2025-yilda nechta bitim?</button>
+        <button class="example-pill" data-q="Eng ko'p sotilgan mahsulot qaysi 2025-yilda?">Top mahsulot 2025</button>
+        <button class="example-pill" data-q="Какой товар имел наибольший объём торгов в 2024 году?">Топ товар 2024</button>
+        <button class="example-pill" data-q="Сколько сделок заключено в 2023 году?">Сделки 2023</button>
+        <button class="example-pill" data-q="2025-yilda eng katta bitim qaysi bo'lgan?">Eng katta bitim</button>
+        <button class="example-pill" data-q="Какой участник заключил больше всего сделок в 2024 году?">Топ участник</button>
+      </div>
+    </div>
+
+    <!-- Response -->
+    <div id="responseArea" class="response-area hidden">
+      <!-- Loading -->
+      <div id="loadingState" class="loading-card hidden">
+        <div class="loader-ring"></div>
+        <span class="loading-text">Ma'lumotlardan javob izlamoqda...</span>
+      </div>
+
+      <!-- Answer card -->
+      <div id="answerCard" class="answer-card hidden">
+        <div class="answer-header">
+          <div id="statusBadge" class="status-badge"></div>
+          <div class="answer-lang" id="answerLang"></div>
+        </div>
+
+        <div id="answerText" class="answer-text"></div>
+
+        <!-- Result table -->
+        <div id="resultTable" class="result-table-wrap hidden"></div>
+
+        <!-- Evidence panel -->
+        <details id="evidenceDetails" class="evidence-panel hidden">
+          <summary class="evidence-summary">
+            <span class="evidence-icon">🔍</span>
+            Manbaga asoslangan isbot / Доказательная база
+            <span class="evidence-toggle-icon">▾</span>
+          </summary>
+          <div id="evidenceContent" class="evidence-content"></div>
+        </details>
+      </div>
+
+      <!-- Error card -->
+      <div id="errorCard" class="error-card hidden">
+        <span class="error-icon">⚠</span>
+        <span id="errorText" class="error-text">Xatolik yuz berdi</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Stats sidebar -->
+  <aside class="stats-sidebar">
+    <h3 class="stats-title">Ma'lumot bazasi</h3>
+    <div class="stat-row"><span>Bitimlar</span><span class="stat-val" id="statDeals">—</span></div>
+    <div class="stat-row"><span>Shartnomalar</span><span class="stat-val" id="statContracts">—</span></div>
+    <div class="stat-row"><span>Ishtirokchilar</span><span class="stat-val" id="statParticipants">—</span></div>
+    <div class="stat-row"><span>Brokerlar</span><span class="stat-val" id="statBrokers">—</span></div>
+    <div class="stats-years" id="statsYears"></div>
+  </aside>
+
+  <footer class="footer">
+    <span>UZEX Intelligence · 2026 · SQL-grounded analytics</span>
+    <span class="footer-sep">·</span>
+    <span>Javoblar faqat ma'lumotga asoslangan</span>
+  </footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
