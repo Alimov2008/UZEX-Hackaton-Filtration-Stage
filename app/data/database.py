@@ -10,11 +10,13 @@ from pathlib import Path
 from typing import Any, Dict, Generator, List, Optional, Tuple
 import duckdb
 
+from app.config import DB_PATH
+
 
 class DatabaseManager:
     """Manages the DuckDB analytical database connection and schema."""
 
-    def __init__(self, db_path: str = "data/uzex.duckdb", read_only: bool = False):
+    def __init__(self, db_path: str = DB_PATH, read_only: bool = False):
         self.db_path = Path(db_path)
         self.read_only = read_only
         self._ensure_dir()

@@ -169,67 +169,57 @@ Rules:
         return _template_answer(language, result_data, question)
 
 
+def _fmt_value(v: Any, language: str) -> str:
+    """Format one verified value for a template answer (no rounding surprises)."""
+    if v is None:
+        return "—"
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return str(v)
+    if isinstance(v, float) and v != int(v):
+        return f"{v:,.2f}".replace(",", " ")
+    return f"{int(v):,}".replace(",", " ")
+
+
+def _row_values(row: Any, columns: list) -> list:
+    """Rows arrive as dicts (from build_result_summary) or sequences."""
+    if isinstance(row, dict):
+        keys = [k for k in row if not k.endswith("_raw")]
+        return [(k, row[k]) for k in keys]
+    return list(zip(columns, row))
+
+
 def _template_answer(language: str, result_data: Dict[str, Any], question: str) -> str:
-    """Smart template-based answer fallback that produces readable sentences."""
+    """Deterministic template answer used when the LLM is unavailable.
+
+    Every number/name is taken verbatim from the verified result.
+    """
     rows = result_data.get("rows", [])
     columns = result_data.get("columns", [])
 
     if not rows:
         if language == "ru":
             return "По данному запросу данные не найдены."
-        elif language == "uz":
+        if language == "uz":
             return "Ushbu so'rov bo'yicha ma'lumot topilmadi."
-        else:
-            return "No data found for this query."
+        return "No data found for this query."
 
-    # Single-cell COUNT result
-    if len(columns) == 1 and len(rows) == 1:
-        col = columns[0]
-        val = rows[0]["columns"][0] if isinstance(rows[0], dict) else (
-            list(rows[0].values())[0] if isinstance(rows[0], dict) else rows[0][0]
-            if hasattr(rows[0], '__getitem__') else rows[0]
-        )
-        # Try to get from dict row structure
-        if isinstance(rows[0], dict):
-            val = list(rows[0].values())[0]
+    # Single-cell result (e.g. COUNT)
+    first = _row_values(rows[0], columns)
+    if len(columns) == 1 and len(rows) == 1 and first:
+        formatted = _fmt_value(first[0][1], language)
+        label = {"ru": "Результат", "uz": "Natija"}.get(language, "Result")
+        return f"{label}: {formatted}."
 
-        def fmt_val(v):
-            if v is None:
-                return "noma'lum / неизвестно"
-            try:
-                f = float(str(v).replace(" ", "").replace(",", "."))
-                if f >= 1e12:
-                    return f"{f/1e12:.2f} trillion" if language not in ("ru", "uz") else \
-                           f"{f/1e12:.2f} трлн сум" if language == "ru" else f"{f/1e12:.2f} trillion so'm"
-                if f >= 1e9:
-                    return f"{f/1e9:.2f} млрд сум" if language == "ru" else \
-                           f"{f/1e9:.2f} milliard so'm" if language == "uz" else f"{f/1e9:.2f} B"
-                if f == int(f):
-                    return f"{int(f):,}"
-                return f"{f:,.2f}"
-            except Exception:
-                return str(v)
-
-        formatted = fmt_val(val)
-        if language == "ru":
-            return f"Результат: {formatted}."
-        elif language == "uz":
-            return f"Natija: {formatted}."
-        return f"Result: {formatted}."
-
-    # Multi-row result — format as compact table summary
+    # Multi-row / multi-column: compact numbered list
     lines = []
     for i, row in enumerate(rows[:5]):
-        if isinstance(row, dict):
-            parts = [f"{k}: {v}" for k, v in row.items() if not k.endswith("_raw")]
-        else:
-            parts = [f"{col}: {val}" for col, val in zip(columns, row)]
-        lines.append(f"{i+1}. " + " | ".join(str(p) for p in parts))
+        parts = [f"{k}: {_fmt_value(v, language)}" for k, v in _row_values(row, columns)]
+        lines.append(f"{i + 1}. " + " | ".join(parts))
 
     summary = "\n".join(lines)
     total = result_data.get("total_records", len(rows))
     if language == "ru":
-        return f"Найдено {total} записей. Первые результаты:\n{summary}"
-    elif language == "uz":
+        return f"Найдено записей: {total}. Первые результаты:\n{summary}"
+    if language == "uz":
         return f"{total} ta yozuv topildi. Dastlabki natijalar:\n{summary}"
     return f"{total} records found:\n{summary}"

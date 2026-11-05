@@ -18,6 +18,7 @@ from app.api.schemas import (
 from app.core.language_detector import (
     extract_half_year,
     extract_limit,
+    resolve_top_limit,
     extract_month,
     extract_year,
     extract_year_range,
@@ -132,7 +133,7 @@ def build_fallback_plan(question: str) -> Optional[QueryPlan]:
     """
     q = question.lower().strip()
     year = extract_year(question)
-    limit = extract_limit(question)
+    limit = resolve_top_limit(question)
     month = extract_month(question)
     half = extract_half_year(question)
 

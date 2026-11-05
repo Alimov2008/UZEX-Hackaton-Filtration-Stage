@@ -18,6 +18,10 @@ from app.data.database import DatabaseManager
 
 @pytest.fixture
 def db():
+    from app.config import DB_PATH
+    from pathlib import Path
+    if not Path(DB_PATH).exists():
+        pytest.skip("data/uzex.duckdb not built - run scripts/ingest_data.py to enable real-data tests")
     return DatabaseManager(read_only=True)
 
 

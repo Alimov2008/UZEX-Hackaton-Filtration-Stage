@@ -129,6 +129,34 @@ def extract_limit(text: str) -> int:
     return 10
 
 
+SINGULAR_MARKERS = (
+    "какой", "какая", "какое", "кто", "самый", "самая", "самое",
+    "qaysi", "kim ", "kim?", "eng ",
+)
+RANKING_MARKERS = ("top", "топ", "рейтинг", "reyting", "список", "перечисл", "ro'yxat", "roʻyxat", "какие", "qaysilar")
+
+
+def resolve_top_limit(text: str) -> int:
+    """Row limit for ranking questions.
+
+    - explicit "top 5" / "топ-5" / "5 ta" -> that number
+    - singular question ("какой товар…", "qaysi mahsulot…") -> 1
+    - otherwise -> 10
+    """
+    t = text.lower()
+    m = re.search(r"(?:top|топ)[\s\-]*(\d+)", t)
+    if m:
+        return max(1, min(int(m.group(1)), 100))
+    m = re.search(r"\b(\d+)\s*(?:ta|та|tа)\b", t)
+    if m and 1 <= int(m.group(1)) <= 100:
+        return int(m.group(1))
+    if any(w in t for w in RANKING_MARKERS):
+        return 10
+    if any(w in t for w in SINGULAR_MARKERS):
+        return 1
+    return 10
+
+
 def extract_half_year(text: str) -> Optional[str]:
     """Detects first / second half-year reference."""
     text_lower = text.lower()

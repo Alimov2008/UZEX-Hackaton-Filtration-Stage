@@ -102,7 +102,11 @@ class AnswerValidator:
         metrics = query_plan_dict.get("metrics", [])
         agg_str = None
         if metrics:
-            agg_str = ", ".join([f"{m.get('aggregation')}({m.get('column')})" for m in metrics])
+            def _agg(m):
+                a = m.get("aggregation")
+                return getattr(a, "value", a)
+
+            agg_str = ", ".join([f"{_agg(m)}({m.get('column')})" for m in metrics])
 
         # Group by
         dimensions = query_plan_dict.get("dimensions", [])
